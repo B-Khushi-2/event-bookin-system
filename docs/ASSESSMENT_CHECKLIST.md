@@ -13,7 +13,7 @@ This ZIP demonstrates a booking workflow for study. It is not an independently a
 | Documentation | README, six screenshots, architecture, API guide and measured test report |
 | AI disclosure | README identifies Codex contributions. Two ChatGPT links are recorded but unverified. The Codex transcript and personal reflection remain absent |
 | Version control | Local Git history begins with the complete reference snapshot on 13 December 2026. The ZIP excludes Git history. Earlier test-first commits are unavailable |
-| Publication | No public deployment or repository is included |
+| Publication | The source includes Vercel configuration. Check the actual repository and deployment separately |
 
 ## What the tests verify
 

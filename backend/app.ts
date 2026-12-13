@@ -34,7 +34,7 @@ export function createService(filename: string) {
   }
 }
 
-function createApi(db: ReturnType<typeof openStore>, demo: boolean) {
+export function createApi(db: ReturnType<typeof openStore>, demo: boolean, save?: () => Promise<void>) {
   const http = express()
   http.disable('x-powered-by')
   http.use('/api', (_req, res, next) => {
@@ -45,7 +45,7 @@ function createApi(db: ReturnType<typeof openStore>, demo: boolean) {
   http.get('/api/health', (_req, res) => {
     res.json({ ok: true })
   })
-  const setAdmin = accounts(http, db, demo)
+  const setAdmin = accounts(http, db, demo, save)
   function find(id: string) {
     const event = db.prepare(catalogue + ' AND id=?').get(id)
     if (!event) throw new Problem('Event not found.', 404)
@@ -74,16 +74,17 @@ function createApi(db: ReturnType<typeof openStore>, demo: boolean) {
   http.get('/api/events/:id', (req, res) => {
     res.json(find(req.params.id))
   })
-  http.post('/api/events', staff, (req, res) => {
+  http.post('/api/events', staff, async (req, res) => {
     const v = details(req.body, true),
       id = randomUUID()
     db.prepare(
       `INSERT INTO shows(id,code,name,category,startsAt,venue,price,seats,cover)
       VALUES (?,?,?,?,?,?,?,?,?)`,
     ).run(id, v.code, v.name, v.category, v.startsAt, v.venue, v.price, v.seats!, v.cover ?? null)
+    await save?.()
     res.status(201).json(find(id))
   })
-  http.put('/api/events/:id', staff, (req, res) => {
+  http.put('/api/events/:id', staff, async (req, res) => {
     const v = details(req.body, false)
     const id = req.params.id
     db.prepare(
@@ -100,14 +101,16 @@ function createApi(db: ReturnType<typeof openStore>, demo: boolean) {
       v.cover ?? null,
       id,
     )
+    await save?.()
     res.json(find(id))
   })
-  http.delete('/api/events/:id', staff, (req, res) => {
+  http.delete('/api/events/:id', staff, async (req, res) => {
     const changed = db.prepare('UPDATE shows SET archived=1 WHERE id=? AND archived=0').run(req.params.id)
     if (!changed.changes) throw new Problem('Event not found.', 404)
+    await save?.()
     res.sendStatus(204)
   })
-  http.post('/api/events/:id/add-seats', staff, (req, res) => {
+  http.post('/api/events/:id/add-seats', staff, async (req, res) => {
     const n = quantity(fields(req.body, ['seats']).seats)
     const id = req.params.id
     const change = db
@@ -118,10 +121,11 @@ function createApi(db: ReturnType<typeof openStore>, demo: boolean) {
       .run(n, id, now(), n, id, seatLimit)
     const event = find(id)
     if (!change.changes) throw new Problem('Event has started or capacity would exceed one million.', 409)
+    await save?.()
     res.json(event)
   })
 
-  http.post('/api/events/:id/book', (req, res) => {
+  http.post('/api/events/:id/book', async (req, res) => {
     const count = quantity(fields(req.body, ['tickets']).tickets)
     const user = res.locals.user.id,
       id = randomUUID(),
@@ -151,12 +155,13 @@ function createApi(db: ReturnType<typeof openStore>, demo: boolean) {
       )
       return booking(user, id)
     })
+    await save?.()
     res.status(201).json(result)
   })
   http.get('/api/bookings/me', (_req, res) => {
     res.json(db.prepare(history + ' ORDER BY r.bookedAt DESC, r.rowid DESC').all(res.locals.user.id))
   })
-  http.post('/api/bookings/:id/cancel', (req, res) => {
+  http.post('/api/bookings/:id/cancel', async (req, res) => {
     const person = res.locals.user.id,
       id = req.params.id
     const result = write(db, () => {
@@ -172,6 +177,7 @@ function createApi(db: ReturnType<typeof openStore>, demo: boolean) {
       db.prepare('UPDATE reservations SET cancelledAt=? WHERE id=?').run(time, id)
       return booking(person, id)
     })
+    await save?.()
     res.json(result)
   })
   http.use('/api', (_req, res) => {

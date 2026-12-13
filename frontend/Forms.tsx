@@ -170,14 +170,14 @@ export function Auth({ onLogin, expired }: { onLogin: (u: User) => void; expired
                   <ShieldCheck size={18} /> Demo Admin
                 </button>
               </div>
-              <p className="muted">Demo events and bookings are shared and reset on server restart.</p>
+              <p className="muted">Demo events and bookings are shared. Use sample data only.</p>
             </section>
           )}
           <details className="help">
             <summary>First time here?</summary>
             <p>
-              Choose Create account for an attendee profile. Organizers can sign in with the temporary
-              credentials shown in the local server terminal.
+              Choose Create account for an attendee profile. Choose Demo Admin to try Studio, or use your
+              organizer credentials for the regular calendar.
             </p>
           </details>
         </div>

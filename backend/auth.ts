@@ -30,23 +30,24 @@ export const staff: RequestHandler = (_req, res, next) => {
   next()
 }
 
-export function accounts(http: Express, db: DatabaseSync, demo: boolean) {
-  function session(user: Person) {
+export function accounts(http: Express, db: DatabaseSync, demo: boolean, save?: () => Promise<void>) {
+  async function session(user: Person) {
     const token = (demo ? 'demo.' : '') + randomBytes(32).toString('base64url')
     db.prepare('DELETE FROM sessions WHERE expires<=?').run(Date.now())
     db.prepare('INSERT INTO sessions VALUES (?,?,?)').run(digest(token), user.id, Date.now() + 8 * 3600000)
+    await save?.()
     return { token, user: { name: user.name, email: user.email, role: user.role } }
   }
 
   if (demo) {
-    http.post('/api/auth/demo', (req, res) => {
+    http.post('/api/auth/demo', async (req, res) => {
       const { role } = fields(req.body, ['role'])
       if (role !== 'admin' && role !== 'viewer') throw new Problem('Choose Demo User or Demo Admin.')
       const id = 'demo-' + role
       const name = role === 'admin' ? 'Demo Admin' : 'Demo User'
       const email = id + '@seatloom.local'
       db.prepare("INSERT INTO people VALUES (?,?,?,'',?) ON CONFLICT(id) DO NOTHING").run(id, name, email, role)
-      res.json(session({ id, name, email, role }))
+      res.json(await session({ id, name, email, role }))
     })
   } else {
     http.post('/api/auth/register', async (req, res) => {
@@ -57,7 +58,7 @@ export function accounts(http: Express, db: DatabaseSync, demo: boolean) {
         .prepare("INSERT INTO people VALUES (?,?,?,?,'viewer') ON CONFLICT(email) DO NOTHING")
         .run(id, name, email, await protect(password))
       if (!result.changes) throw new Problem('This email is already registered.', 409)
-      res.status(201).json(session({ id, name, email, role: 'viewer' }))
+      res.status(201).json(await session({ id, name, email, role: 'viewer' }))
     })
     http.post('/api/auth/login', async (req, res) => {
       const { email, password } = credentials(req.body)
@@ -68,7 +69,7 @@ export function accounts(http: Express, db: DatabaseSync, demo: boolean) {
       const check = await derive(password, salt)
       if (!user || !timingSafeEqual(check, Buffer.from(key, 'hex')))
         throw new Problem('Email or password is incorrect.', 401)
-      res.json(session(user))
+      res.json(await session(user))
     })
   }
 
@@ -87,8 +88,9 @@ export function accounts(http: Express, db: DatabaseSync, demo: boolean) {
     res.locals.digest = digest(token)
     next()
   })
-  http.post('/api/logout', (_req, res) => {
+  http.post('/api/logout', async (_req, res) => {
     db.prepare('DELETE FROM sessions WHERE digest=?').run(res.locals.digest)
+    await save?.()
     res.sendStatus(204)
   })
   http.get('/api/me', (_req, res) => {

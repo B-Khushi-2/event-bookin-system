@@ -4,3 +4,5 @@ storage/
 .env*
 *.log
 *.sqlite*
+.vercel/
+.vercel*.log

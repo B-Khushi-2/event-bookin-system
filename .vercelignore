@@ -1,0 +1,9 @@
+storage
+.env*
+*.sqlite*
+.git
+node_modules
+dist
+prompts
+docs
+*.log

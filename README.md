@@ -1,10 +1,16 @@
 # Seatloom
 
-A local ticket booking app with two views. Attendees can find events, reserve tickets and cancel bookings. Organizers manage listings, covers and availability in Studio.
+A ticket booking app with two views. Attendees can find events, reserve tickets and cancel bookings. Organizers manage listings, covers and availability in Studio.
 
 **Provenance** — OpenAI Codex generated this learning reference. See [My AI Usage](#my-ai-usage) and the [assessment checklist](docs/ASSESSMENT_CHECKLIST.md) before using it.
 
 ![Discover shows three illustrated event cards, dates, venues, prices and availability](docs/screenshots/discover.png)
+
+## Vercel setup for a small demo
+
+Use the repository root, the included Vercel configuration and Node.js 24. Connect a dedicated **private** Vercel Blob store to the project before deploying. The integration provides `BLOB_READ_WRITE_TOKEN`. Keep it server-side. To provision a regular organizer, set a strong `SEATLOOM_ADMIN_PASSWORD` of at least 16 characters before the first regular write. The optional organizer uses `desk@seatloom.local`. Demo access does not require that secret.
+
+The hosted API stores regular and demo data in separate private SQLite snapshots. It reads a fresh copy for each request and uses version checks on writes. A competing change can return a conflict. Refresh before trying again. The hosted demo persists across restarts. Do not use sensitive data in shared demo profiles. This setup transfers the complete snapshot per request and is intended for light evaluation traffic. Monitor storage and operation limits.
 
 ## Run on your computer
 
@@ -23,9 +29,9 @@ The start command type-checks the project, builds the UI and serves the app and 
 
 On the sign-in screen, select **Demo User** to explore events and book sample tickets, or **Demo Admin** to open the organizer studio. Neither button needs an email or password. Use the sign-out icon in the header to switch roles.
 
-The demo uses a separate sample calendar. All visitors using the same demo role share its activity. Events, bookings, uploads and demo sessions reset when the server restarts. Use sample information only. Demo changes never affect regular accounts or their events.
+The demo uses a separate sample calendar. All visitors using the same demo role share its activity. In local mode the sample events, bookings, uploads and demo sessions reset when the server restarts. Use sample information only. Demo changes never affect regular accounts or their events.
 
-## Use regular accounts
+## Use regular accounts locally
 
 1. Select **Create account**. Use a test email and a unique password of 8–128 characters. Registration signs you in as an attendee.
 2. Search for **Analog**, select **Book tickets**, change the quantity, confirm and open **My tickets**. A cancellation before the event starts returns all tickets to inventory. No money is collected.
@@ -80,6 +86,6 @@ Browser tests use Playwright Core. If Chrome is installed instead of Edge, set `
 
 **What verification caught.** An API test showed that a visitor could register the organizer email before setup finished. The server returned 201 and created an attendee account. Codex reserved the address and reran the test, which then returned 409 as expected. The regression test is in [tests/api.test.ts](tests/api.test.ts).
 
-Codex also implemented the two demo logins and added tests for isolation, unauthorized access, booking persistence after closing SQLite and the exact start-time boundary in the browser. The first local Git snapshot was taken after the app was built. It cannot demonstrate the earlier order of tests and implementation.
+Codex prepared the Vercel entry point and private snapshot storage, implemented the two demo logins and added tests for isolation, unauthorized access, booking persistence after closing SQLite and the exact start-time boundary in the browser. The first local Git snapshot was taken after the app was built. It cannot demonstrate the earlier order of tests and implementation.
 
 This example contains no candidate's personal reflection or original AI session exports. The ZIP excludes Git metadata. See [prompts/](prompts/README.md) for the record status and the [assessment checklist](docs/ASSESSMENT_CHECKLIST.md) for questions to consider when documenting your own work.

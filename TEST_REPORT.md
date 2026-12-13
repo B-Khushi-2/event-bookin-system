@@ -7,7 +7,7 @@ Verified on 13 December 2026 on Windows with Node.js 22.17.1, npm 10.9.2, Vite 6
 | Check | Observed result |
 | --- | --- |
 | `npm run build` | TypeScript and production build passed |
-| `npm run coverage` | 26 API tests passed, 0 failed, 0 skipped |
+| `npm run coverage` | 27 API tests passed, 0 failed, 0 skipped |
 | `npm run test:ui -- --capture` | Both roles completed the browser workflow. Six screenshots saved in [docs/screenshots](docs/screenshots/) |
 
 The test suite uses a temporary database and local HTTP requests. It covers email handling, organizer permissions, session checks, duplicate codes, filtering, invalid input, past events, booking ownership, cancellation, adding stock, archival and persistence across connections. A competing pair of requests tested the final seat. A forced insert failure tested rollback. These checks do not measure production load.
@@ -22,13 +22,14 @@ Node's experimental test coverage measured the server files loaded during the AP
 
 | File | Lines | Branches | Functions |
 | --- | ---: | ---: | ---: |
-| app.ts | 98.42% | 88.37% | 86.36% |
-| auth.ts | 100.00% | 93.75% | 100.00% |
+| app.ts | 98.98% | 84.62% | 90.91% |
+| auth.ts | 100.00% | 94.12% | 100.00% |
 | db.ts | 100.00% | 87.50% | 100.00% |
+| hosted.ts | 90.00% | 94.44% | 71.43% |
 | inputs.ts | 99.13% | 92.31% | 100.00% |
-| **Combined** | **99.17%** | **91.39%** | **94.44%** |
+| **Combined** | **98.22%** | **90.61%** | **93.44%** |
 
-The percentages exclude the server startup script and frontend. No frontend coverage percentage or standalone lint result is claimed.
+The hosted integration test simulates private storage across two app instances and checks that competing writes cannot both succeed. It does not exercise a live Vercel store. The percentages exclude the Blob SDK entry point, server startup script and frontend. No frontend coverage percentage or standalone lint result is claimed.
 
 ## Browser checks
 

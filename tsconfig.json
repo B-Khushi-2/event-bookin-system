@@ -12,5 +12,5 @@
     "erasableSyntaxOnly": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["backend", "frontend", "tests", "vite.config.ts"]
+  "include": ["api", "backend", "frontend", "tests", "vite.config.ts"]
 }
