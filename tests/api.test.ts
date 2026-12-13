@@ -38,15 +38,17 @@ async function call(path: string, token = '', body?: unknown, method = body ? 'P
   return { status: response.status, data }
 }
 
-const demo = (path: string, token = '', body?: unknown) =>
-  call(path, token, body, undefined, '/demo/api/')
+const demo = (path: string, token = '', body?: unknown) => call(path, token, body, undefined, '/demo/api/')
 
 test('demo login is restricted to two roles and cannot issue a normal session', async () => {
   assert.equal((await call('auth/demo', '', { role: 'admin' })).status, 401)
   for (const input of [{}, { role: 'owner' }, { role: 'admin', email: 'desk@seatloom.local' }]) {
     assert.equal((await demo('auth/demo', '', input)).status, 400)
   }
-  assert.equal((await demo('auth/register', '', { name: 'R', email: 'r@example.org', password: pass })).status, 401)
+  assert.equal(
+    (await demo('auth/register', '', { name: 'R', email: 'r@example.org', password: pass })).status,
+    401,
+  )
   assert.equal((await demo('auth/login', '', { email: 'desk@seatloom.local', password: pass })).status, 401)
   assert.equal((await demo('admin/events', admin)).status, 401)
 })
@@ -101,7 +103,7 @@ test('organizer address is reserved even before first setup finishes', async () 
     assert.equal(response.status, 409)
   } finally {
     s.close()
-    fresh.db.close()
+    fresh.close()
   }
 })
 
@@ -122,7 +124,7 @@ before(async () => {
 })
 after(async () => {
   await new Promise<void>((resolve) => server.close(() => resolve()))
-  app.db.close()
+  app.close()
   rmSync(folder, { recursive: true, force: true })
 })
 
@@ -272,7 +274,7 @@ test('a second connection can read committed events and existing sessions', asyn
     assert.ok(second.db.prepare('SELECT id FROM shows WHERE id=?').get(id))
     assert.ok(second.db.prepare('SELECT COUNT(*) AS n FROM sessions').get()?.n)
   } finally {
-    second.db.close()
+    second.close()
   }
 })
 
@@ -310,25 +312,30 @@ test('reopening a closed database preserves bookings, prices and remaining seats
       body: JSON.stringify({ email: 'desk@seatloom.local', password: pass }),
     })
     assert.equal(login.status, 200)
-    const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (await login.json()).token }
+    const headers = {
+      'Content-Type': 'application/json',
+      Authorization: 'Bearer ' + (await login.json()).token,
+    }
     const event = await fetch(base + 'events', { method: 'POST', headers, body: JSON.stringify(show()) })
     assert.equal(event.status, 201)
     const booking = await fetch(base + 'events/' + (await event.json()).id + '/book', {
-      method: 'POST', headers, body: JSON.stringify({ tickets: 2 }),
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ tickets: 2 }),
     })
     assert.equal(booking.status, 201)
     bookingId = (await booking.json()).id
   } finally {
     await new Promise<void>((resolve) => listener.close(() => resolve()))
-    instance.db.close()
+    instance.close()
   }
   const reopened = createService(filename)
   try {
-    const saved = reopened.db.prepare(
-      'SELECT tickets, total, seats FROM reservations r JOIN shows s ON r.show=s.id WHERE r.id=?',
-    ).get(bookingId)
+    const saved = reopened.db
+      .prepare('SELECT tickets, total, seats FROM reservations r JOIN shows s ON r.show=s.id WHERE r.id=?')
+      .get(bookingId)
     assert.deepEqual({ ...saved }, { tickets: 2, total: 18550, seats: 4 })
   } finally {
-    reopened.db.close()
+    reopened.close()
   }
 })

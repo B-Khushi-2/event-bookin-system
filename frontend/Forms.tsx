@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { X, ArrowUpRight, Eye, EyeOff, ImagePlus } from 'lucide-react'
+import { X, ArrowUpRight, Eye, EyeOff, ImagePlus, Ticket, ShieldCheck } from 'lucide-react'
 import { api, localInput, message, type Show, type User } from './core'
 import { Mark, Poster } from './Art'
 
@@ -45,13 +45,12 @@ export function Auth({ onLogin, expired }: { onLogin: (u: User) => void; expired
   const [visible, setVisible] = useState(false)
   const [error, setError] = useState(expired ? 'Session expired. Please sign in again.' : '')
   const [busy, setBusy] = useState(false)
-  async function submit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault()
+  async function signIn(action: 'register' | 'login' | 'demo', body: object) {
+    if (busy) return
     setBusy(true)
     setError('')
     try {
-      const form = Object.fromEntries(new FormData(e.currentTarget))
-      const result = await api<{ token: string; user: User }>('auth/' + (signup ? 'register' : 'login'), form)
+      const result = await api<{ token: string; user: User }>('auth/' + action, body)
       sessionStorage.setItem('seatloom', result.token)
       onLogin(result.user)
     } catch (e) {
@@ -98,7 +97,14 @@ export function Auth({ onLogin, expired }: { onLogin: (u: User) => void; expired
               ? 'Create a free account to discover events.'
               : 'Sign in to explore events and manage tickets.'}
           </p>
-          <form className="grid gap-4" key={String(signup)} onSubmit={submit}>
+          <form
+            className="grid gap-4"
+            key={String(signup)}
+            onSubmit={(e) => {
+              e.preventDefault()
+              signIn(signup ? 'register' : 'login', Object.fromEntries(new FormData(e.currentTarget)))
+            }}
+          >
             {signup && (
               <label>
                 Your name
@@ -145,6 +151,28 @@ export function Auth({ onLogin, expired }: { onLogin: (u: User) => void; expired
               <ArrowUpRight size={19} />
             </button>
           </form>
+          {!signup && (
+            <section className="demo-options" aria-label="Try Seatloom">
+              <p className="eyebrow">Try without a password</p>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  className="outline-btn"
+                  disabled={busy}
+                  onClick={() => signIn('demo', { role: 'viewer' })}
+                >
+                  <Ticket size={18} /> Demo User
+                </button>
+                <button
+                  className="outline-btn"
+                  disabled={busy}
+                  onClick={() => signIn('demo', { role: 'admin' })}
+                >
+                  <ShieldCheck size={18} /> Demo Admin
+                </button>
+              </div>
+              <p className="muted">Demo events and bookings are shared and reset on server restart.</p>
+            </section>
+          )}
           <details className="help">
             <summary>First time here?</summary>
             <p>

@@ -30,38 +30,50 @@ export const staff: RequestHandler = (_req, res, next) => {
   next()
 }
 
-export function accounts(http: Express, db: DatabaseSync) {
+export function accounts(http: Express, db: DatabaseSync, demo: boolean) {
   function session(user: Person) {
-    const token = randomBytes(32).toString('base64url')
+    const token = (demo ? 'demo.' : '') + randomBytes(32).toString('base64url')
     db.prepare('DELETE FROM sessions WHERE expires<=?').run(Date.now())
     db.prepare('INSERT INTO sessions VALUES (?,?,?)').run(digest(token), user.id, Date.now() + 8 * 3600000)
     return { token, user: { name: user.name, email: user.email, role: user.role } }
   }
 
-  http.post('/api/auth/register', async (req, res) => {
-    const { name, email, password } = credentials(req.body, true)
-    if (email === 'desk@seatloom.local') throw new Problem('This email is reserved.', 409)
-    const id = randomUUID()
-    const result = db
-      .prepare("INSERT INTO people VALUES (?,?,?,?,'viewer') ON CONFLICT(email) DO NOTHING")
-      .run(id, name, email, await protect(password))
-    if (!result.changes) throw new Problem('This email is already registered.', 409)
-    res.status(201).json(session({ id, name, email, role: 'viewer' }))
-  })
-  http.post('/api/auth/login', async (req, res) => {
-    const { email, password } = credentials(req.body)
-    const user = db.prepare('SELECT * FROM people WHERE email=?').get(email) as
-      | (Person & { password: string })
-      | undefined
-    const [salt, key] = user?.password.split(':') ?? ['missing', '']
-    const check = await derive(password, salt)
-    if (!user || !timingSafeEqual(check, Buffer.from(key, 'hex')))
-      throw new Problem('Email or password is incorrect.', 401)
-    res.json(session(user))
-  })
+  if (demo) {
+    http.post('/api/auth/demo', (req, res) => {
+      const { role } = fields(req.body, ['role'])
+      if (role !== 'admin' && role !== 'viewer') throw new Problem('Choose Demo User or Demo Admin.')
+      const id = 'demo-' + role
+      const name = role === 'admin' ? 'Demo Admin' : 'Demo User'
+      const email = id + '@seatloom.local'
+      db.prepare("INSERT INTO people VALUES (?,?,?,'',?) ON CONFLICT(id) DO NOTHING").run(id, name, email, role)
+      res.json(session({ id, name, email, role }))
+    })
+  } else {
+    http.post('/api/auth/register', async (req, res) => {
+      const { name, email, password } = credentials(req.body, true)
+      if (email === 'desk@seatloom.local') throw new Problem('This email is reserved.', 409)
+      const id = randomUUID()
+      const result = db
+        .prepare("INSERT INTO people VALUES (?,?,?,?,'viewer') ON CONFLICT(email) DO NOTHING")
+        .run(id, name, email, await protect(password))
+      if (!result.changes) throw new Problem('This email is already registered.', 409)
+      res.status(201).json(session({ id, name, email, role: 'viewer' }))
+    })
+    http.post('/api/auth/login', async (req, res) => {
+      const { email, password } = credentials(req.body)
+      const user = db.prepare('SELECT * FROM people WHERE email=?').get(email) as
+        | (Person & { password: string })
+        | undefined
+      const [salt, key] = user?.password.split(':') ?? ['missing', '']
+      const check = await derive(password, salt)
+      if (!user || !timingSafeEqual(check, Buffer.from(key, 'hex')))
+        throw new Problem('Email or password is incorrect.', 401)
+      res.json(session(user))
+    })
+  }
 
   http.use('/api', (req, res, next) => {
-    const token = /^Bearer ([\w-]+)$/.exec(req.get('Authorization') || '')?.[1]
+    const token = /^Bearer ((?:demo\.)?[\w-]+)$/.exec(req.get('Authorization') || '')?.[1]
     const user =
       token &&
       db

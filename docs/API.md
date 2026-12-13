@@ -21,6 +21,10 @@ The default base URL is `http://127.0.0.1:4310/api`. Send JSON bodies with `Cont
 | GET /bookings/me | Signed in | Current owner's history, newest first |
 | POST /bookings/:id/cancel | Owner | Cancel the full booking before the start time |
 
+## Demo access
+
+Send `POST /demo/api/auth/demo` with `{"role":"viewer"}` or `{"role":"admin"}`. The response includes a demo bearer token and user. Use `/demo/api` as the base for subsequent requests, including `GET /me` and `POST /logout`. The demo uses its own sample data and supports the same event and booking operations as regular sessions. Email registration and password login are unavailable in the demo. Regular and demo tokens cannot be used interchangeably.
+
 ## Example event request
 
 Replace the timestamp with a future UTC time when trying this example.

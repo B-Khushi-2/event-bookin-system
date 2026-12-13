@@ -16,7 +16,18 @@ import {
   Ticket,
   X,
 } from 'lucide-react'
-import { api, money, stamp, started, message, type User, type Page, type Show, type Booking } from './core'
+import {
+  api,
+  inDemo,
+  money,
+  stamp,
+  started,
+  message,
+  type User,
+  type Page,
+  type Show,
+  type Booking,
+} from './core'
 import { Auth, Editor, Modal } from './Forms'
 import { Mark, Cover, Poster } from './Art'
 import './styles.css'
@@ -320,7 +331,7 @@ function Filters({ change }: { change: (s: string) => void }) {
 }
 
 function Shell({ user, logout }: { user: User; logout: () => void }) {
-  const [page, setPage] = useState<Page>('Discover')
+  const [page, setPage] = useState<Page>(() => (inDemo() && user.role === 'admin' ? 'Studio' : 'Discover'))
   const [query, setQuery] = useState('')
   const [key, reset] = useState(0)
   const [dialog, open] = useState<Dialog>()
@@ -395,7 +406,7 @@ function Shell({ user, logout }: { user: User; logout: () => void }) {
           </nav>
           <div className="account">
             <span className="avatar">{user.name[0].toUpperCase()}</span>
-            <span className="hidden lg:block truncate max-w-32">{user.name}</span>
+            <span className={inDemo() ? 'text-xs' : 'hidden lg:block truncate max-w-32'}>{user.name}</span>
             <button className="icon" aria-label="Sign out" title="Sign out" onClick={logout}>
               <LogOut />
             </button>

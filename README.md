@@ -21,6 +21,12 @@ The start command type-checks the project, builds the UI and serves the app and 
 
 ## Try both roles
 
+On the sign-in screen, select **Demo User** to explore events and book sample tickets, or **Demo Admin** to open the organizer studio. Neither button needs an email or password. Use the sign-out icon in the header to switch roles.
+
+The demo uses a separate sample calendar. All visitors using the same demo role share its activity. Events, bookings, uploads and demo sessions reset when the server restarts. Use sample information only. Demo changes never affect regular accounts or their events.
+
+## Use regular accounts
+
 1. Select **Create account**. Use a test email and a unique password of 8–128 characters. Registration signs you in as an attendee.
 2. Search for **Analog**, select **Book tickets**, change the quantity, confirm and open **My tickets**. A cancellation before the event starts returns all tickets to inventory. No money is collected.
 3. Sign out using the arrow in the header. Sign in as `desk@seatloom.local` with the temporary password printed in your local terminal. The password changes each time the server starts. Keep it private.
@@ -70,6 +76,6 @@ Browser tests use Playwright Core. If Chrome is installed instead of Edge, set `
 
 OpenAI Codex generated the application code, original SVG artwork, tests, setup instructions and documentation in response to a request for a separate event booking example. Codex ran the automated checks, identified and fixed an organizer registration issue, and used Playwright to capture the application in Microsoft Edge. The requester supplied the project goals and background from an earlier project called Evently.
 
-Codex also added tests for unauthorized access, booking persistence after closing SQLite and the exact start-time boundary in the browser. The first local Git snapshot was taken after the app was built. It cannot demonstrate the earlier order of tests and implementation.
+Codex also implemented the two demo logins and added tests for isolation, unauthorized access, booking persistence after closing SQLite and the exact start-time boundary in the browser. The first local Git snapshot was taken after the app was built. It cannot demonstrate the earlier order of tests and implementation.
 
 This example contains no candidate's personal reflection or original AI session exports. The ZIP excludes Git metadata. See [prompts/](prompts/README.md) for the record status and the [assessment checklist](docs/ASSESSMENT_CHECKLIST.md) for questions to consider when documenting your own work.

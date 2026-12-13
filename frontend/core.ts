@@ -22,11 +22,13 @@ export interface Booking extends Pick<Show, 'code' | 'venue' | 'name' | 'startsA
   tickets: number
 }
 export type Page = 'Discover' | 'My tickets' | 'Studio'
+export const inDemo = () => sessionStorage.getItem('seatloom')?.startsWith('demo.') === true
 export async function api<T>(path: string, body?: object, method = body ? 'POST' : 'GET'): Promise<T> {
   const token = sessionStorage.getItem('seatloom')
+  const base = path === 'auth/demo' || inDemo() ? '/demo/api/' : '/api/'
   let response
   try {
-    response = await fetch('/api/' + path, {
+    response = await fetch(base + path, {
       method,
       body: JSON.stringify(body),
       headers: {

@@ -2,7 +2,7 @@ import express, { type ErrorRequestHandler } from 'express'
 import { randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
 import { accounts, staff } from './auth.ts'
-import { openStore, write } from './db.ts'
+import { openStore, sampleCalendar, write } from './db.ts'
 import { Problem, details, fields, filters, quantity, seatLimit } from './inputs.ts'
 
 const now = () => new Date().toISOString()
@@ -15,6 +15,26 @@ const history = `SELECT r.id, r.show AS eventId, s.name, s.venue, s.startsAt, s.
 
 export function createService(filename: string) {
   const db = openStore(filename)
+  const demoDb = openStore(':memory:')
+  sampleCalendar(demoDb)
+  const main = createApi(db, false)
+  const http = express()
+  http.disable('x-powered-by')
+  http.use('/demo', createApi(demoDb, true).http)
+  http.use(main.http)
+  http.use(express.static(resolve('dist')))
+  return {
+    db,
+    http,
+    setAdmin: main.setAdmin,
+    close() {
+      demoDb.close()
+      db.close()
+    },
+  }
+}
+
+function createApi(db: ReturnType<typeof openStore>, demo: boolean) {
   const http = express()
   http.disable('x-powered-by')
   http.use('/api', (_req, res, next) => {
@@ -25,7 +45,7 @@ export function createService(filename: string) {
   http.get('/api/health', (_req, res) => {
     res.json({ ok: true })
   })
-  const setAdmin = accounts(http, db)
+  const setAdmin = accounts(http, db, demo)
   function find(id: string) {
     const event = db.prepare(catalogue + ' AND id=?').get(id)
     if (!event) throw new Problem('Event not found.', 404)
@@ -157,7 +177,6 @@ export function createService(filename: string) {
   http.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Route not found.' })
   })
-  http.use(express.static(resolve('dist')))
   const errors: ErrorRequestHandler = (err, _req, res, _next) => {
     if (err instanceof Problem) res.status(err.status).json({ error: err.message })
     else if (err.message?.includes('UNIQUE constraint failed: shows.code'))
@@ -167,5 +186,5 @@ export function createService(filename: string) {
     else res.status(500).json({ error: 'Could not complete the request.' })
   }
   http.use(errors)
-  return { db, http, setAdmin }
+  return { http, setAdmin }
 }

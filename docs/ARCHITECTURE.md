@@ -7,6 +7,10 @@
 3. `backend/auth.ts` checks sessions and permissions. `backend/inputs.ts` validates fields. `backend/app.ts` runs parameterized SQL and returns JSON. `backend/main.ts` starts the local server and generates the organizer password.
 4. `backend/db.ts` creates the schema and indexes, manages transactions and loads the sample calendar only when no shows exist.
 
+## Demo isolation
+
+The server mounts a separate copy of the event and booking routes at `/demo/api`. These routes use a fresh in-memory SQLite connection with a sample calendar and two shared identities. Only this copy allows passwordless demo sign-in. A token prefix helps the browser select the correct API. The server verifies token digests and roles in the database for that API on every protected request. The regular database stays on disk, while demo changes disappear on restart.
+
 ## Data model
 
 | SQLite table | Stored data | Relationship |

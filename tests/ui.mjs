@@ -152,7 +152,9 @@ try {
   const first = pick('.card').first()
   await first.getByRole('button', { name: 'Book tickets' }).click()
   assert.ok(await button('Confirm booking').isEnabled())
-  const { startsAt } = app.db.prepare('SELECT startsAt FROM shows WHERE archived=0 ORDER BY startsAt LIMIT 1').get()
+  const { startsAt } = app.db
+    .prepare('SELECT startsAt FROM shows WHERE archived=0 ORDER BY startsAt LIMIT 1')
+    .get()
   await page.clock.setFixedTime(new Date(startsAt))
   await dialog.getByText('This event has started.').waitFor()
   assert.ok(await button('Confirm booking').isDisabled())
@@ -164,5 +166,5 @@ try {
 } finally {
   await browser?.close()
   server.close()
-  app.db.close()
+  app.close()
 }
