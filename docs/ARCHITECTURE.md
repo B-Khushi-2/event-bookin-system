@@ -3,9 +3,9 @@
 ## Request flow
 
 1. Vite compiles React, TypeScript and Tailwind CSS into `dist/`. Express serves that folder and the API on the same loopback address.
-2. The browser uses `web/core.ts` to send JSON and a bearer token. `web/main.tsx` renders the event list, reservations and organizer studio. `web/Forms.tsx` handles sign-in, event editing and cover preparation. `web/Art.tsx` provides the brand, poster and category illustrations.
-3. `server/auth.ts` checks sessions and permissions. `server/inputs.ts` validates fields. `server/app.ts` runs parameterized SQL and returns JSON. `server/main.ts` starts the local server and generates the organizer password.
-4. `server/db.ts` creates the schema and indexes, manages transactions and loads the sample calendar only when no shows exist.
+2. The browser uses `frontend/core.ts` to send JSON and a bearer token. `frontend/main.tsx` renders the event list, reservations and organizer studio. `frontend/Forms.tsx` handles sign-in, event editing and cover preparation. `frontend/Art.tsx` provides the brand, poster and category illustrations.
+3. `backend/auth.ts` checks sessions and permissions. `backend/inputs.ts` validates fields. `backend/app.ts` runs parameterized SQL and returns JSON. `backend/main.ts` starts the local server and generates the organizer password.
+4. `backend/db.ts` creates the schema and indexes, manages transactions and loads the sample calendar only when no shows exist.
 
 ## Data model
 

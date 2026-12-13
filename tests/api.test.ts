@@ -5,7 +5,7 @@ import { randomBytes } from 'node:crypto'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createService } from '../server/app.ts'
+import { createService } from '../backend/app.ts'
 
 const folder = mkdtempSync(join(tmpdir(), 'seatloom-tests-'))
 const file = join(folder, 'test.sqlite')

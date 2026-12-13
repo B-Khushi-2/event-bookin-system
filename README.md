@@ -40,6 +40,14 @@ These are browser captures of the running app with sample data. The dates and in
 
 [Open the mobile discovery screen](docs/screenshots/discover-mobile.png)
 
+## Project layout
+
+- [frontend/](frontend/) holds the HTML entry point, React views, CSS and artwork.
+- [backend/](backend/) holds the Express API, authentication, SQLite schema and server entry point.
+- [tests/](tests/) holds the API and browser checks.
+
+Run npm commands from the project root. The two folders share one package lockfile and one start command. Vite builds the frontend into the root `dist/` folder. Express serves it alongside the API.
+
 ## Development and tests
 
 | Command | Purpose |

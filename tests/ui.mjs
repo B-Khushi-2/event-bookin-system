@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
 import { once } from 'node:events'
 import { mkdirSync } from 'node:fs'
-import { createService } from '../server/app.ts'
-import { sampleCalendar } from '../server/db.ts'
+import { createService } from '../backend/app.ts'
+import { sampleCalendar } from '../backend/db.ts'
 
 const app = createService(':memory:')
 const adminPass = randomBytes(18).toString('hex')
