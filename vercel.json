@@ -2,6 +2,9 @@
   "framework": null,
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "functions": {
+    "api/index.ts": { "includeFiles": "backend/**/*.ts" }
+  },
   "rewrites": [
     { "source": "/demo/api/:path*", "destination": "/api" },
     { "source": "/api/:path*", "destination": "/api" }

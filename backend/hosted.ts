@@ -45,7 +45,9 @@ export function hostedApp(store: Store, password?: string) {
         db.exec('PRAGMA journal_mode=DELETE')
         async function save() {
           const bytes = readFileSync(file)
-          if (!(await store.save(key, bytes, snapshot?.etag)))
+          // Compressed Blob reads add W/ to the quoted version used for conditional writes.
+          const version = snapshot?.etag.replace(/^W\//, '')
+          if (!(await store.save(key, bytes, version)))
             throw new Problem('Another change was saved first. Refresh and try again.', 409)
         }
         const api = createApi(db, demo, save)
