@@ -1,0 +1,65 @@
+# Seatloom
+
+A local ticket booking app with two views. Attendees can find events, reserve tickets and cancel bookings. Organizers manage listings, covers and availability in Studio.
+
+**Provenance** — OpenAI Codex generated this learning reference. See [My AI Usage](#my-ai-usage) and the [assessment checklist](docs/ASSESSMENT_CHECKLIST.md) before using it.
+
+![Discover shows three illustrated event cards, dates, venues, prices and availability](docs/screenshots/discover.png)
+
+## Run on your computer
+
+Use Node.js 22.17.1 and npm 10.9.2 for the tested environment. Extract the ZIP, then open a terminal inside the Seatloom folder containing `package.json`. The first command needs a network connection or a populated npm cache.
+
+```sh
+npm ci
+npm start
+```
+
+On Windows, use `npm.cmd ci` and `npm.cmd start` if PowerShell blocks npm scripts. Wait for the server to print its address, then open [Seatloom locally](http://127.0.0.1:4310). Keep the terminal open. Node 22 may show warnings for experimental SQLite and TypeScript support.
+
+The start command type-checks the project, builds the UI and serves the app and API on one port. Stop it with Ctrl+C. On later runs, `npm run serve` reuses the latest build. If port 4310 is busy, run `$env:PORT = "4311"` in PowerShell before starting, then open the address printed by the server.
+
+## Try both roles
+
+1. Select **Create account**. Use a test email and a unique password of 8–128 characters. Registration signs you in as an attendee.
+2. Search for **Analog**, select **Book tickets**, change the quantity, confirm and open **My tickets**. A cancellation before the event starts returns all tickets to inventory. No money is collected.
+3. Sign out using the arrow in the header. Sign in as `desk@seatloom.local` with the temporary password printed in your local terminal. The password changes each time the server starts. Keep it private.
+4. Open **Studio**. Create an event, upload an optional cover, add seats, edit the venue or remove the listing. Removing an event keeps its booking history and reserves its code.
+
+The first launch creates nine fictional listings with dates relative to that launch. Changes persist in `storage/seatloom.sqlite`. The app includes its own SQLite schema and needs no external database service, account, API key or environment file. Keep the storage folder private.
+
+## Screenshots
+
+These are browser captures of the running app with sample data. The dates and inventory may differ on your computer.
+
+| Sign in | Booking |
+| --- | --- |
+| ![Sign in](docs/screenshots/sign-in.png) | ![Ticket selector](docs/screenshots/booking.png) |
+| **My tickets** | **Organizer studio** |
+| ![Ticket history](docs/screenshots/tickets.png) | ![Organizer studio](docs/screenshots/studio.png) |
+
+[Open the mobile discovery screen](docs/screenshots/discover-mobile.png)
+
+## Development and tests
+
+| Command | Purpose |
+| --- | --- |
+| `npm run build` | Run strict TypeScript checks and build the React app with Vite |
+| `npm test` | Run API tests against disposable SQLite storage |
+| `npm run coverage` | Measure the server modules exercised by the API tests |
+| `npm run test:ui` | After building, run the browser workflow using installed Microsoft Edge |
+| `npm run test:ui -- --capture` | Repeat the workflow and replace the six screenshots |
+
+Browser tests use Playwright Core. If Chrome is installed instead of Edge, set `$env:BROWSER_CHANNEL = "chrome"` in PowerShell before the test. Screenshots use the Asia/Kolkata time zone. Browser tests run their own in-memory service and require no running server.
+
+- [Architecture, schema and design decisions](docs/ARCHITECTURE.md)
+- [HTTP API and input rules](docs/API.md)
+- [Test report](TEST_REPORT.md)
+- [Assessment checklist and gaps](docs/ASSESSMENT_CHECKLIST.md)
+- [Original conversation record status](prompts/README.md)
+
+## My AI Usage
+
+OpenAI Codex generated the application code, original SVG artwork, tests, setup instructions and documentation in response to a request for a separate event booking example. Codex ran the automated checks, identified and fixed an organizer registration issue, and used Playwright to capture the application in Microsoft Edge. The requester supplied the project goals and background from an earlier project called Evently.
+
+This package makes no claim that another candidate designed, wrote or verified this implementation. No personal reflection, original chat exports or development commit history are included. Anyone learning from this example should disclose the assistance they received and describe their own decisions and testing in their own words. See [prompts/](prompts/README.md) for the record status.
