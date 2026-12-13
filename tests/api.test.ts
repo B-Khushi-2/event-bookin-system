@@ -28,8 +28,8 @@ const show = (overrides = {}) => ({
   ...overrides,
 })
 
-async function call(path: string, token = '', body?: unknown, method = body ? 'POST' : 'GET') {
-  const response = await fetch(url + '/api/' + path, {
+async function call(path: string, token = '', body?: unknown, method = body ? 'POST' : 'GET', base = '/api/') {
+  const response = await fetch(url + base + path, {
     method,
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
     body: JSON.stringify(body),
@@ -37,6 +37,47 @@ async function call(path: string, token = '', body?: unknown, method = body ? 'P
   const data = response.status === 204 ? null : await response.json()
   return { status: response.status, data }
 }
+
+const demo = (path: string, token = '', body?: unknown) =>
+  call(path, token, body, undefined, '/demo/api/')
+
+test('demo login is restricted to two roles and cannot issue a normal session', async () => {
+  assert.equal((await call('auth/demo', '', { role: 'admin' })).status, 401)
+  for (const input of [{}, { role: 'owner' }, { role: 'admin', email: 'desk@seatloom.local' }]) {
+    assert.equal((await demo('auth/demo', '', input)).status, 400)
+  }
+  assert.equal((await demo('auth/register', '', { name: 'R', email: 'r@example.org', password: pass })).status, 401)
+  assert.equal((await demo('auth/login', '', { email: 'desk@seatloom.local', password: pass })).status, 401)
+  assert.equal((await demo('admin/events', admin)).status, 401)
+})
+
+test('demo admin can manage only sample events and sign out', async () => {
+  const login = await demo('auth/demo', '', { role: 'admin' })
+  assert.equal(login.status, 200)
+  assert.equal(login.data.user.role, 'admin')
+  const token = login.data.token
+  assert.equal((await call('admin/events', token)).status, 401)
+  assert.equal((await call('events', token, show())).status, 401)
+  const created = await demo('events', token, show())
+  assert.equal(created.status, 201)
+  assert.equal((await call('events/' + created.data.id, admin)).status, 404)
+  assert.equal((await demo('logout', token, {})).status, 204)
+  assert.equal((await demo('me', token)).status, 401)
+})
+
+test('demo user can book and cancel sample tickets without organizer permissions', async () => {
+  const login = await demo('auth/demo', '', { role: 'viewer' })
+  assert.equal(login.status, 200)
+  const token = login.data.token
+  assert.equal((await demo('me', token)).data.role, 'viewer')
+  assert.equal((await demo('admin/events', token)).status, 403)
+  assert.equal((await demo('events', token, show())).status, 403)
+  const sample = (await demo('events', token)).data.find((s: { code: string }) => s.code === 'SL-100')
+  const booked = await demo('events/' + sample.id + '/book', token, { tickets: 1 })
+  assert.equal(booked.status, 201)
+  assert.equal((await demo('bookings/me', token)).data[0].id, booked.data.id)
+  assert.equal((await demo('bookings/' + booked.data.id + '/cancel', token, {})).data.status, 'cancelled')
+})
 
 async function create(fields = {}) {
   const r = await call('events', admin, show(fields))
