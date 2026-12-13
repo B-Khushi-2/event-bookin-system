@@ -62,4 +62,6 @@ Browser tests use Playwright Core. If Chrome is installed instead of Edge, set `
 
 OpenAI Codex generated the application code, original SVG artwork, tests, setup instructions and documentation in response to a request for a separate event booking example. Codex ran the automated checks, identified and fixed an organizer registration issue, and used Playwright to capture the application in Microsoft Edge. The requester supplied the project goals and background from an earlier project called Evently.
 
-This package makes no claim that another candidate designed, wrote or verified this implementation. No personal reflection, original chat exports or development commit history are included. Anyone learning from this example should disclose the assistance they received and describe their own decisions and testing in their own words. See [prompts/](prompts/README.md) for the record status.
+Codex also added tests for unauthorized access, booking persistence after closing SQLite and the exact start-time boundary in the browser. The first local Git snapshot was taken after the app was built. It cannot demonstrate the earlier order of tests and implementation.
+
+This example contains no candidate's personal reflection or original AI session exports. The ZIP excludes Git metadata. See [prompts/](prompts/README.md) for the record status and the [assessment checklist](docs/ASSESSMENT_CHECKLIST.md) for questions to consider when documenting your own work.
