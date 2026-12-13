@@ -74,7 +74,11 @@ Browser tests use Playwright Core. If Chrome is installed instead of Edge, set `
 
 ## My AI Usage
 
-OpenAI Codex generated the application code, original SVG artwork, tests, setup instructions and documentation in response to a request for a separate event booking example. Codex ran the automated checks, identified and fixed an organizer registration issue, and used Playwright to capture the application in Microsoft Edge. The requester supplied the project goals and background from an earlier project called Evently.
+**ChatGPT and project background.** The requester reported using ChatGPT throughout the development of Evently, an earlier booking project. They asked for a separate example with similar booking flows, a different interface and its own documentation. No separate ChatGPT conversation for Seatloom has been verified.
+
+**OpenAI Codex.** Codex generated Seatloom’s React frontend, Express backend, SQLite schema, original SVG artwork, tests, setup instructions and documentation. Codex ran the automated checks and used Playwright to capture the application in Microsoft Edge.
+
+**What verification caught.** An API test showed that a visitor could register the organizer email before setup finished. The server returned 201 and created an attendee account. Codex reserved the address and reran the test, which then returned 409 as expected. The regression test is in [tests/api.test.ts](tests/api.test.ts).
 
 Codex also implemented the two demo logins and added tests for isolation, unauthorized access, booking persistence after closing SQLite and the exact start-time boundary in the browser. The first local Git snapshot was taken after the app was built. It cannot demonstrate the earlier order of tests and implementation.
 
