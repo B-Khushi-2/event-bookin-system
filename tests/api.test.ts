@@ -234,3 +234,60 @@ test('a second connection can read committed events and existing sessions', asyn
     second.db.close()
   }
 })
+
+test('all nine protected assessment routes reject anonymous callers', async () => {
+  for (const [method, path] of [
+    ['POST', 'events'],
+    ['GET', 'events'],
+    ['GET', 'events/search'],
+    ['PUT', 'events/example'],
+    ['DELETE', 'events/example'],
+    ['POST', 'events/example/book'],
+    ['POST', 'events/example/add-seats'],
+    ['GET', 'bookings/me'],
+    ['POST', 'bookings/example/cancel'],
+  ]) {
+    const response = await fetch(url + '/api/' + path, { method })
+    assert.equal(response.status, 401, method + ' ' + path)
+  }
+})
+
+test('reopening a closed database preserves bookings, prices and remaining seats', async () => {
+  const filename = join(folder, 'restart.sqlite')
+  const instance = createService(filename)
+  const listener = instance.http.listen(0, '127.0.0.1')
+  let bookingId: string
+  try {
+    await once(listener, 'listening')
+    const address = listener.address()
+    assert.ok(address && typeof address === 'object')
+    const base = 'http://127.0.0.1:' + address.port + '/api/'
+    await instance.setAdmin(pass)
+    const login = await fetch(base + 'auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'desk@seatloom.local', password: pass }),
+    })
+    assert.equal(login.status, 200)
+    const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (await login.json()).token }
+    const event = await fetch(base + 'events', { method: 'POST', headers, body: JSON.stringify(show()) })
+    assert.equal(event.status, 201)
+    const booking = await fetch(base + 'events/' + (await event.json()).id + '/book', {
+      method: 'POST', headers, body: JSON.stringify({ tickets: 2 }),
+    })
+    assert.equal(booking.status, 201)
+    bookingId = (await booking.json()).id
+  } finally {
+    await new Promise<void>((resolve) => listener.close(() => resolve()))
+    instance.db.close()
+  }
+  const reopened = createService(filename)
+  try {
+    const saved = reopened.db.prepare(
+      'SELECT tickets, total, seats FROM reservations r JOIN shows s ON r.show=s.id WHERE r.id=?',
+    ).get(bookingId)
+    assert.deepEqual({ ...saved }, { tickets: 2, total: 18550, seats: 4 })
+  } finally {
+    reopened.db.close()
+  }
+})
