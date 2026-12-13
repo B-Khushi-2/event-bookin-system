@@ -60,7 +60,11 @@ test('hosted sessions and seats survive cold starts, racing writes conflict, dem
     const guest = await call(first, '/api/auth/register', '', { ...credentials, name: 'Visitor' })
     assert.equal(guest.status, 201)
     const token = guest.data.token
-    const sample = (await call(second, '/api/events', token)).data[0]
+    const listing = await call(second, '/api/events?path=events', token)
+    assert.equal(listing.status, 200)
+    const sample = listing.data[0]
+    const filtered = await call(second, '/api/events/search?path=events%2Fsearch&name=Analog', token)
+    assert.equal(filtered.data.length, 1)
     const path = '/api/events/' + sample.id + '/book'
     racing = true
     const results = await Promise.all(

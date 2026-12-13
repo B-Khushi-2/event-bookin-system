@@ -22,6 +22,11 @@ export function hostedApp(store: Store, password?: string) {
   })
   function routes(demo: boolean): express.RequestHandler {
     return async (req, res, next) => {
+      // Vercel appends the rewrite capture to the query. It isn't an event filter.
+      const url = new URL(req.url, 'http://localhost')
+      url.searchParams.delete('path')
+      req.url = url.pathname + url.search
+      if (Object.hasOwn(req, 'query')) delete req.query.path
       const key = demo ? 'demo' : 'regular'
       const snapshot = await store.read(key)
       const folder = mkdtempSync(join(tmpdir(), 'seatloom-'))
