@@ -18,7 +18,8 @@ test('hosted sessions and seats survive cold starts, racing writes conflict, dem
     hostedApp(
       {
         async read(key) {
-          return snapshots.get(key)
+          const saved = snapshots.get(key)
+          return saved && { ...saved, etag: 'W/' + saved.etag }
         },
         async save(key, bytes, etag) {
           if (racing) {
@@ -26,7 +27,7 @@ test('hosted sessions and seats survive cold starts, racing writes conflict, dem
             await barrier
           }
           if (snapshots.get(key)?.etag !== etag) return false
-          snapshots.set(key, { bytes, etag: String(++revision) })
+          snapshots.set(key, { bytes, etag: '"' + ++revision + '"' })
           return true
         },
       },
