@@ -74,7 +74,7 @@ Browser tests use Playwright Core. If Chrome is installed instead of Edge, set `
 
 ## My AI Usage
 
-**ChatGPT and project background.** The requester reported using ChatGPT throughout the development of Evently, an earlier booking project. They asked for a separate example with similar booking flows, a different interface and its own documentation. No separate ChatGPT conversation for Seatloom has been verified.
+**ChatGPT.** The requester supplied [two ChatGPT links](prompts/ChatGPT/shared-links.txt) for Seatloom’s AI usage records. The links were saved as provided. Their contents and accessibility remain unverified.
 
 **OpenAI Codex.** Codex generated Seatloom’s React frontend, Express backend, SQLite schema, original SVG artwork, tests, setup instructions and documentation. Codex ran the automated checks and used Playwright to capture the application in Microsoft Edge.
 

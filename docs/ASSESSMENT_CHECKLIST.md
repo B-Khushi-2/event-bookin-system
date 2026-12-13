@@ -11,7 +11,7 @@ This ZIP demonstrates a booking workflow for study. It is not an independently a
 | Reservations | Owner history, full cancellation and restoration before start |
 | Local persistence | SQLite file and automatic schema creation. No PostgreSQL server required |
 | Documentation | README, six screenshots, architecture, API guide and measured test report |
-| AI disclosure | README identifies Codex contributions. Original chats and a personal reflection are absent |
+| AI disclosure | README identifies Codex contributions. Two ChatGPT links are recorded but unverified. The Codex transcript and personal reflection remain absent |
 | Version control | Local Git history begins with the complete reference snapshot on 13 December 2026. The ZIP excludes Git history. Earlier test-first commits are unavailable |
 | Publication | No public deployment or repository is included |
 

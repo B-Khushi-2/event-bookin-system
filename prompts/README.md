@@ -1,11 +1,11 @@
 # Conversation records
 
-No original AI session exports or verified public conversation links are bundled with this learning reference. This file only describes that gap. It is not a transcript.
+The [ChatGPT links file](ChatGPT/shared-links.txt) contains both URLs supplied for Seatloom, one per line.
 
 ## Source check on 13 December 2026
 
 - **Codex.** The original Seatloom request was found in an active JSONL session that also contains Evently development history and private information. The original file remains local. Sharing the raw file would expose unrelated information. Extracting only the Seatloom messages would create an edited record.
-- **ChatGPT.** The requester reported using ChatGPT for Evently. No separate original Seatloom export or share link was found in the checked project files or supplied with the Seatloom requests.
+- **ChatGPT.** Both links were saved without opening them. Their contents, public accessibility and completeness remain unverified.
 
 The README describes AI contributions. It cannot replace the original conversations required by the assessment.
 
